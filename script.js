@@ -7,6 +7,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   let allowedWordsSet = new Set();
   let profaneWordsSet = new Set();
   let wordsLoaded = false;
+  let typingTimeout;
+  let lastSentContent = ''; // Track last successfully sent content
+  let validationTimeout; // Moved declaration here
 
   // --- Fetch word lists ---
   async function loadWordLists() {
@@ -36,7 +39,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       wordsLoaded = true;
       console.log("Word lists loaded successfully.");
       // Initial validation if notepad has content on load (e.g., from state)
-      validateAndUpdate();
+      // This call is safe now because validationTimeout is declared above.
+      validateAndUpdate(false); // Validate initial content without sending
 
     } catch (error) {
       console.error("Error loading word lists:", error);
@@ -53,8 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await room.initialize();
 
   let username;
-  let typingTimeout;
-  let lastSentContent = ''; // Track last successfully sent content
+  // Removed typingTimeout and lastSentContent declaration from here, moved up.
 
   try {
     username = (await window.websim.getUser()).username;
@@ -101,12 +104,14 @@ document.addEventListener('DOMContentLoaded', async () => {
            notepad.setSelectionRange(currentPosition, currentPosition);
           } catch (e) { console.warn("Couldn't restore cursor position."); }
           // Re-validate content received from others
+          // This call is safe now because validationTimeout is declared above.
           validateAndUpdate(false); // Don't send update back
       }
     } else if (!currentRoomState || currentRoomState.content === undefined) {
         // Handle initial empty state or reset
         notepad.value = '';
         lastSentContent = '';
+        // This call is safe now because validationTimeout is declared above.
         validateAndUpdate(false);
     }
   });
@@ -159,9 +164,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // --- End Validation Logic ---
 
   // --- Debounced Validation and Update ---
-   let validationTimeout;
+   // Moved declaration: let validationTimeout;
    function validateAndUpdate(sendUpdate = true) {
-       clearTimeout(validationTimeout);
+       clearTimeout(validationTimeout); // Safe to use here now
        validationTimeout = setTimeout(() => {
            const currentContent = notepad.value;
            const validationResult = validateContent(currentContent);
@@ -183,9 +188,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                        }
                    }, 800); // Increased delay slightly
                } else if (!sendUpdate) {
-                    status.textContent = 'Ready'; // Content loaded/validated, not sending
-                     status.style.color = '#000';
-               } else {
+                    // Don't override status if it's already showing an error or saving
+                    if (status.textContent === 'Validating...' || status.textContent === 'Loading...' || status.textContent === 'Ready') {
+                       status.textContent = 'Ready'; // Content loaded/validated, not sending
+                       status.style.color = '#000';
+                    }
+               } else if (status.textContent === 'Validating...' || status.textContent === 'Ready' || status.textContent === 'All changes saved'){ // Only update if not saving or error
                     status.textContent = 'All changes saved'; // Content is valid but hasn't changed since last save
                      status.style.color = '#000';
                }
