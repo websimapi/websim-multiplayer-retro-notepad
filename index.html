@@ -1,0 +1,52 @@
+<html>
+<head>
+  <title>Multiplayer Retro Notepad</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <!-- Websim socket library -->
+  <script src="/websim.js"></script>
+  <!-- Local forage removed as state is now handled by websim room -->
+  <script type="importmap">
+  {
+    "imports": {
+      "uuid": "https://jspm.dev/uuid"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="title">MULTIPLAYER NOTEPAD.EXE</span>
+      <div class="buttons">
+        <button id="minimize" title="Minimize">_</button>
+        <button id="profile" title="Open Your Profile">@</button>
+        <button id="close" title="Close">x</button>
+      </div>
+    </div>
+    <div class="content">
+      <a href="https://websim.ai/@feel" class="promo" target="_blank">Follow for more</a>
+      <textarea id="notepad" autofocus spellcheck="false"></textarea> 
+      <div class="credit">
+        <a href="https://websim.ai/@krpto/old-school-notepad/3" target="_blank">Inspired by Krypto's Old School Notepad</a>
+      </div>
+    </div>
+    <div class="footer">
+      <span id="status">Loading...</span> 
+      <div class="users-info">
+        <div class="users-online">
+          Users: <span id="users-online-count">1</span>
+        </div>
+        <div class="user-typing">
+          <span id="user-typing"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Use type="module" for modern JS including imports -->
+  <script type="module" src="script.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
